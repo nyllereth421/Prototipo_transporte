@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Transporte Málaga</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: linear-gradient(135deg, #f0f7f0 0%, #e8f5e9 100%); min-height: 100vh; }
+
+        header {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32, #43a047);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        header::before {
+            content: '';
+            position: absolute;
+            top: 0; right: 0;
+            width: 50%;
+            height: 100%;
+            background: linear-gradient(135deg, transparent 49%, rgba(255,255,255,0.15) 50%);
+        }
+        .header-content {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            position: relative;
+            z-index: 1;
+        }
+        .bandera-container {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            overflow: hidden;
+            border: 3px solid white;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            background: linear-gradient(135deg, #1b5e20 50%, white 50%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .escudo { font-size: 35px; }
+        header h1 { font-size: 26px; text-shadow: 2px 2px 4px rgba(0,0,0,0.3); }
+        header p { font-size: 14px; opacity: 0.95; margin-top: 5px; }
+
+        nav {
+            background: linear-gradient(90deg, #1b5e20, #2e7d32);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+            padding: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        nav button {
+            background: white;
+            border: 2px solid transparent;
+            padding: 12px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s ease;
+            color: #1b5e20;
+        }
+        nav button:hover {
+            background: #e8f5e9;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        nav button.activo {
+            background: linear-gradient(135deg, #ffd54f, #ffb300);
+            color: #1b5e20;
+            box-shadow: 0 4px 15px rgba(255,193,7,0.4);
+        }
+
+        .contenedor { max-width: 850px; margin: 25px auto; padding: 0 15px; }
+        .seccion {
+            display: none;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 10px 40px rgba(27,94,32,0.15);
+            border-top: 5px solid #2e7d32;
+        }
+        .activa { display: block; animation: fadeIn 0.4s ease; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            color: #1b5e20;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 3px solid #43a047;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tarjeta-ruta {
+            background: linear-gradient(135deg, #f1f8e9, #e8f5e9);
+            border-left: 5px solid #2e7d32;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 0 15px 15px 0;
+            transition: all 0.3s ease;
+        }
+        .tarjeta-ruta:hover {
+            transform: translateX(10px);
+            box-shadow: 0 5px 20px rgba(27,94,32,0.2);
+        }
+        .tarjeta-ruta h3 { color: #1b5e20; margin-bottom: 8px; font-size: 18px; }
+        .tarjeta-ruta p { color: #558b2f; font-size: 14px; }
+
+        .horario-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 20px;
+            background: linear-gradient(135deg, #f1f8e9, #e8f5e9);
+            margin-bottom: 12px;
+            border-radius: 12px;
+            transition: all 0.3s ease;
+        }
+        .horario-item:hover { transform: scale(1.02); box-shadow: 0 5px 15px rgba(27,94,32,0.15); }
+        .horario-item span:first-child { font-weight: 700; color: #1b5e20; }
+        .horario-item span:last-child {
+            background: #2e7d32;
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: 600;
+        }
+
+        .paradero {
+            display: flex;
+            align-items: center;
+            padding: 18px;
+            background: linear-gradient(135deg, #f1f8e9, #e8f5e9);
+            margin-bottom: 12px;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+        .paradero:hover { transform: translateX(10px); box-shadow: 0 5px 20px rgba(27,94,32,0.2); }
+        .paradero-icono {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #1b5e20, #43a047);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 18px;
+            font-weight: bold;
+            font-size: 20px;
+            box-shadow: 0 4px 10px rgba(27,94,32,0.3);
+        }
+        .paradero strong { color: #1b5e20; }
+
+        .qr-box { text-align: center; padding: 30px; }
+        .qr-box img {
+            border: 6px solid #2e7d32;
+            border-radius: 20px;
+            padding: 15px;
+            background: white;
+            box-shadow: 0 10px 30px rgba(27,94,32,0.2);
+        }
+        .qr-box p { margin-top: 20px; color: #558b2f; font-weight: 500; }
+
+        .info-box {
+            background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+            padding: 25px;
+            border-radius: 15px;
+            border-left: 5px solid #2e7d32;
+        }
+        .info-box p strong { color: #1b5e20; }
+
+        .bandera-seccion {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: linear-gradient(135deg, #1b5e20 50%, #ffffff 50%);
+            padding: 20px;
+            border-radius: 15px;
+            margin-top: 25px;
+            color: white;
+        }
+        .bandera-seccion .texto-bandera { flex: 1; }
+        .bandera-seccion h4 { margin-bottom: 10px; text-shadow: 1px 1px 2px rgba(0,0,0,0.3); }
+        .bandera-seccion p { font-size: 13px; opacity: 0.9; }
+
+        footer {
+            background: linear-gradient(135deg, #1b5e20, #2e7d32);
+            text-align: center;
+            padding: 25px;
+            color: white;
+            margin-top: 30px;
+        }
+        footer p { opacity: 0.9; }
+    </style>
+</head>
+<body>
+<header>
+    <div class="header-content">
+        <div class="bandera-container">
+            <span class="escudo">🏛️</span>
+        </div>
+        <div>
+            <h1>🚌 Sistema de Transporte Municipal de Málaga</h1>
+            <p>Tu viaje seguro por García Rovira - Santander</p>
+        </div>
+    </div>
+</header>
+
+<nav>
+    <button onclick="mostrar('rutas')" id="btn-rutas" class="activo">🚍 Rutas</button>
+    <button onclick="mostrar('horarios')" id="btn-horarios">🕐 Horarios</button>
+    <button onclick="mostrar('paraderos')" id="btn-paraderos">📍 Paraderos</button>
+    <button onclick="mostrar('qr')" id="btn-qr">📱 Código QR</button>
+    <button onclick="mostrar('info')" id="btn-info">ℹ️ Información</button>
+</nav>
+
+<div class="contenedor">
+    <div id="rutas" class="seccion activa">
+        <h2>🚍 Rutas Disponibles</h2>
+        <div class="tarjeta-ruta">
+            <h3>🟢 Ruta 1 - MÁLAGA → MIRANDA</h3>
+            <p>📍 La Cosecha → Col. Custodio → Virgen → Parque de Miranda</p>
+        </div>
+        <div class="tarjeta-ruta">
+            <h3>🟢 Ruta 2 - MÁLAGA → CONCEPCIÓN</h3>
+            <p>📍 Parque Málaga → Salida de la Virgen → Calichal → Parque de la Concepción</p>
+        </div>
+        <div class="tarjeta-ruta">
+            <h3>🟢 Ruta 3 - MÁLAGA → CERRITO</h3>
+            <p>📍 Parque Málaga → Salida de la Virgen → El Término → Parque del Cerrito</p>
+        </div>
+        <div class="tarjeta-ruta">
+            <h3>🟢 Ruta 4 - MÁLAGA → ENCISO</h3>
+            <p>📍 Plaza de Mercado → Registraduría → Parque de Miranda → Puente → Parque de Enciso</p>
+        </div>
+    </div>
+
+    <div id="horarios" class="seccion">
+        <h2>🕐 Horarios de Servicio</h2>
+        <div class="horario-item"><span>Lunes a Viernes</span><span>5:00 AM - 10:00 PM</span></div>
+        <div class="horario-item"><span>Sábados</span><span>5:30 AM - 9:00 PM</span></div>
+        <div class="horario-item"><span>Domingos</span><span>6:00 AM - 8:00 PM</span></div>
+        <div class="horario-item"><span>Días Festivos</span><span>6:00 AM - 8:00 PM</span></div>
+        <p style="margin-top:20px;color:#558b2f;font-size:14px;text-align:center;">* Los horarios pueden variar según la demanda del servicio</p>
+    </div>
+
+    <div id="paraderos" class="seccion">
+        <h2>📍 Paraderos Principales</h2>
+        <div class="paradero"><div class="paradero-icono">1</div><div><strong>ESQUINA DE LA REGISTRADURÍA</strong><p style="color:#558b2f;font-size:13px;">Ruta 1 - Málaga → Miranda</p></div></div>
+        <div class="paradero"><div class="paradero-icono">2</div><div><strong>ESQUINA ALMACÉN LA ORQUÍDEA</strong><p style="color:#558b2f;font-size:13px;">Ruta 2 - Málaga → Concepción</p></div></div>
+        <div class="paradero"><div class="paradero-icono">3</div><div><strong>FRENTE AL ASADERO KOKORIKO</strong><p style="color:#558b2f;font-size:13px;">Ruta 3 - Málaga → Cerrito</p></div></div>
+        <div class="paradero"><div class="paradero-icono">4</div><div><strong>CABECERA PLAZA DE MERCADO</strong><p style="color:#558b2f;font-size:13px;">Ruta 4 - Málaga → Enciso</p></div></div>
+    </div>
+
+    <div id="qr" class="seccion">
+        <h2>📱 Código QR</h2>
+        <div class="qr-box">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=https://www.malaga-santander.gov.co/&color=1b5e20" alt="Código QR">
+            <p>📲 Escanea para visitar la página oficial de la Alcaldía</p>
+            <a href="https://www.malaga-santander.gov.co/" target="_blank" style="display:inline-block;margin-top:15px;background:linear-gradient(135deg,#1b5e20,#43a047);color:white;padding:12px 25px;border-radius:25px;text-decoration:none;font-weight:600;transition:all 0.3s;">🌐 Visitar sitio web</a>
+        </div>
+    </div>
+
+    <div id="info" class="seccion">
+        <h2>ℹ️ Información del Sistema</h2>
+        <div class="info-box">
+            <p><strong>🚌 ¿Qué es este sistema?</strong></p>
+            <p style="margin-top:12px;color:#2e7d32;">Este sistema de transporte municipal está diseñado para mejorar la movilidad urbana de Málaga y la provincia de García Rovira. Consulta rutas, horarios y paraderos de forma rápida y sencilla.</p>
+        </div>
+
+        <div style="margin-top:25px;background:#f1f8e9;padding:20px;border-radius:12px;">
+            <p><strong style="color:#1b5e20;">📞 Contacto:</strong></p>
+            <p style="margin-top:10px;color:#2e7d32;">📱 Teléfono: (123) 456-7890</p>
+            <p style="color:#2e7d32;">📧 Email: transporte@municipiomalaga.gov.co</p>
+            <p style="color:#2e7d32;">🏢 Alcaldía Municipal de Málaga</p>
+        </div>
+    </div>
+</div>
+
+<footer>
+    <p>© 2024 Sistema de Transporte Municipal de Málaga</p>
+    <p style="margin-top:5px;font-size:13px;">🌿 Desarrollado  para la comunidad de García Rovira</p>
+</footer>
+
+<script>
+    function mostrar(seccion) {
+        document.querySelectorAll('.seccion').forEach(s => s.classList.remove('activa'));
+        document.querySelectorAll('nav button').forEach(btn => btn.classList.remove('activo'));
+        document.getElementById(seccion).classList.add('activa');
+        document.getElementById('btn-' + seccion).classList.add('activo');
+    }
+</script>
+</body>
+</html>
